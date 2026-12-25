@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
+import { roadTimeline, roadMobile } from "../Roadmap/roadAnimations";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -74,7 +75,7 @@ export default function useCinematic() {
       const enter = (targets, from) => q(targets).forEach((el, i) => {
         gsap.from(el, {
           ...(typeof from === "function" ? from(i) : from), autoAlpha: 0, transformPerspective: 900, ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 98%", end: "top 68%", scrub: 0.8 },
+          scrollTrigger: { trigger: el, start: "top 100%", end: "top 62%", scrub: 0.6 },
         });
       });
       const side = (i) => (i % 2 ? 1 : -1);
@@ -86,12 +87,22 @@ export default function useCinematic() {
         .to(q(".hero .copy"), { y: -80 * d, autoAlpha: 0 }, 0)
         .to(q(".cloud"), { scale: 5, autoAlpha: 0.9 }, 0);
 
-      enter(".panel .copy > .reveal:not(.job)", (i) => ({ x: -90 * d }));
-      enter(".panel .art img", { scale: 0.3, rotation: -15, y: 120 * d });
+      enter(".panel .copy > .reveal:not(h1)", (i) => ({ x: side(i) * 200 * d, rotationY: side(i) * 40 }));
+      // Titles land like a movie title card.
+      enter(".panel h1", { scale: 2.6, y: 40, rotationX: -70, filter: "blur(8px)" });
+
+      // Each scene tips away into the distance as it leaves the screen.
+      ["about", "experience", "services", "skills"].forEach((id) => {
+        gsap.to(q(`#${id} .inner`), {
+          scale: 0.72, rotationX: 38, autoAlpha: 0, transformPerspective: 800, transformOrigin: "50% 100%", ease: "power1.in",
+          scrollTrigger: { trigger: q(`#${id}`)[0], start: "bottom 60%", end: "bottom 12%", scrub: 0.6 },
+        });
+      });
+      enter(".panel .art img", { scale: 0.15, rotation: -30, y: 220 * d });
       enter("#about .stats span", (i) => ({ y: 50 + 30 * i, scale: 0.7 }));
-      enter("#experience .job", { y: 70 * d, scale: 0.94 });
-      enter("#services .tile", (i) => ({ x: side(i) * 220 * d, rotation: side(i) * 30 }));
-      enter("#skills .tile", (i) => ({ scale: 0.3, rotation: side(i) * 45, y: 60 * d }));
+      roadMobile(q, d);
+      enter("#services .tile", (i) => ({ x: side(i) * 320 * d, rotation: side(i) * 45, scale: 0.5 }));
+      enter("#skills .tile", (i) => ({ scale: 0.1, rotation: side(i) * 120, y: 140 * d }));
       enter("#contact form, #contact .info li", { y: 140 * d, rotationX: -60 });
 
       // Projects: pinned side-scrolling gallery, like desktop.
@@ -104,7 +115,7 @@ export default function useCinematic() {
       };
       gsap.fromTo(q("#projects .cards"), { x: () => shift(false) }, {
         x: () => shift(true), ease: "none",
-        scrollTrigger: { trigger: q("#projects")[0], start: "top top", end: "+=220%", pin: true, scrub: 0.8, invalidateOnRefresh: true },
+        scrollTrigger: { trigger: q("#projects")[0], start: "top 70px", end: "+=200%", pin: true, scrub: 0.8, invalidateOnRefresh: true },
       });
       gsap.to(q(".sky"), { scale: 1.3, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 1 } });
       ScrollTrigger.sort();
@@ -124,11 +135,14 @@ export default function useCinematic() {
       fit();
       ScrollTrigger.addEventListener("refreshInit", fit);
 
+      // Scenes are stacked, so only the one on screen may receive the mouse.
+      const live = (id) => (self) => q(`#${id}`)[0].classList.toggle("live",
+        self.isActive || (id === "home" && self.progress === 0) || (id === "contact" && self.progress === 1));
       const scene = (id, length) => gsap.timeline({
         defaults: { ease: "power2.out" },
         scrollTrigger: {
           id, trigger: q(`#${id}`)[0], start: "top top", end: `+=${length}%`,
-          pin: true, scrub: 1, invalidateOnRefresh: true, onToggle: spy(id),
+          pin: true, scrub: 1, invalidateOnRefresh: true, onToggle: spy(id), onUpdate: live(id), onRefresh: live(id),
         },
       });
       const items = (id, sel) => q(`#${id} ${sel}`);
@@ -150,10 +164,10 @@ export default function useCinematic() {
       copy(tl, "about"); art(tl, "about");
       tl.to(inner("about"), { y: -120, scale: 0.85, autoAlpha: 0, duration: 0.6, ease: "power2.in" }, 1.4);
 
-      // Experience: cards swing open like doors, then we fly through them.
-      tl = scene("experience", 190);
-      tl.from(items("experience", ".reveal"), { y: 90, scale: 0.92, autoAlpha: 0, stagger: 0.07, duration: 0.5 }, 0)
-      .to(inner("experience"), { y: -90, scale: 1.12, autoAlpha: 0, duration: 0.6, ease: "power2.in" }, "+=0.6");
+      // Experience: the camera travels along the road while it is being drawn.
+      tl = scene("experience", 320);
+      copy(tl, "experience");
+      roadTimeline(tl, q);
 
       // Projects: cards arrive in 3D and the gallery travels sideways; iris close.
       const cards = q("#projects .project");
@@ -202,7 +216,11 @@ export default function useCinematic() {
       };
     });
 
-    gsap.from(q(".hero .copy > *"), { y: 40, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: "power3.out" });
+    // The hero entrance waits until the loader has gone.
+    const intro = gsap.from(q(".hero .copy > *"), { y: 60, autoAlpha: 0, stagger: 0.12, duration: 0.9, ease: "power3.out", paused: true });
+    const start = () => intro.play();
+    if (window.siteLoaded || !document.getElementById("loader")) start();
+    else window.addEventListener("loader:done", start, { once: true });
   }, { scope: root });
 
   // Keeps the existing nav routes: /about, /projects, etc. scroll to their section.
@@ -211,10 +229,10 @@ export default function useCinematic() {
     const el = id && document.getElementById(id);
     const st = id && ScrollTrigger.getById(id);
     // For a pinned scene, land where its content has fully arrived.
-    const at = { about: 0.6, experience: 0.55, projects: 0.3, services: 0.55, skills: 0.55, contact: 1 };
+    const at = { about: 0.6, experience: 0.12, projects: 0.3, services: 0.55, skills: 0.55, contact: 1 };
     const target = st ? st.start + (st.end - st.start) * at[id] : el || 0;
     lenisRef.current?.resize();
-    if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.8 });
+    if (lenisRef.current) lenisRef.current.scrollTo(target, { duration: 1.8, offset: target && window.innerWidth <= 1100 ? -60 : 0 });
     else if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [pathname, key]);

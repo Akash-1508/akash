@@ -186,3 +186,55 @@
 
 /* left/top, because GSAP already owns this image's transform */
 .panel .art img{position:relative;left:calc(var(--px,0) * 44px);top:calc(var(--py,0) * 30px);transition:left .5s ease-out,top .5s ease-out}
+
+/* ---------- hover effects ----------
+   !important because GSAP writes translate/scale: none inline while animating. */
+.socials a,.info i,.info li,.stats span,.panel .tile,.stop .node,.hero .stack li,.info li a{
+  transition:translate .3s,scale .3s,rotate .3s,box-shadow .3s,border-color .3s,background-color .3s,color .3s}
+.panel .socials a,.hero .socials a{border:1px solid #ffffff33}
+.socials a svg,.info i svg,.stats svg,.tile i svg,.node svg{transition:transform .35s cubic-bezier(.2,.9,.3,1.6)}
+.stats span svg{display:block;color:#ffb02e;margin-bottom:6px}.panel .stats b{margin-top:2px}
+.info i svg{color:#ffb02e}
+.panel .tile i{display:grid;place-items:center;margin-bottom:8px;color:#5ee0ff;font-size:inherit}
+.stop .node svg{color:#ffc466}
+
+@media(hover:hover){
+.socials a:hover{translate:0 -7px!important;scale:1.12!important;background:#ff9f0a!important;color:#111a33;border-color:#ffd36b;box-shadow:0 12px 28px #ff9f0a88}
+.socials a:hover svg{transform:rotate(-12deg) scale(1.15)}
+.info li:hover{translate:10px 0!important}
+.info li:hover i{background:#ff9f0a;rotate:-8deg;scale:1.12;box-shadow:0 10px 26px #ff9f0a88}
+.info li:hover i svg{color:#111a33;transform:scale(1.15)}
+.stats span:hover,.panel .tile:hover{translate:0 -8px!important;border-color:#ffb02e!important;box-shadow:0 18px 44px #ff9f0a55}
+.stats span:hover,.panel .tile:not(.project):not(form):hover{
+  background-image:radial-gradient(220px circle at var(--sx,50%) var(--sy,50%),#ffffff38,transparent 65%),linear-gradient(150deg,#2a86ea,#0d3a92)}
+.panel form.tile:hover{translate:none!important}
+.stats span:hover svg,.tile:hover i svg{transform:scale(1.25) rotate(-10deg)}
+.panel .tile.project img{transition:scale .5s}.panel .tile.project:hover img{scale:1.06}
+.panel .tile.project{overflow:hidden}
+.stop .node:hover{scale:1.22!important;background:#ff9f0a;box-shadow:0 0 0 9px #ff9f0a40,0 0 28px #ff9f0a}
+.stop .node:hover svg{color:#111a33;transform:rotate(-12deg)}
+.hero .stack li:hover{translate:0 -6px!important}
+}
+.journey.cine .pin-spacer,.journey.cine .scene{pointer-events:none!important}
+.journey.cine .scene.live{pointer-events:auto!important}
+
+/* tap effects for touch screens */
+.btn{transition:scale .25s,box-shadow .3s}
+.panel .tile.tapped,.stats span.tapped{translate:0 -6px!important;scale:1.04!important;border-color:#ffb02e!important;box-shadow:0 16px 40px #ff9f0a66}
+.panel .tile.tapped:not(.project),.stats span.tapped{background-image:radial-gradient(180px circle at var(--sx,50%) var(--sy,50%),#ffffff45,transparent 65%),linear-gradient(150deg,#2a86ea,#0d3a92)}
+.socials a.tapped,.stop .node.tapped{scale:1.2!important;background:#ff9f0a!important;color:#111a33;box-shadow:0 10px 28px #ff9f0a99}
+.stop .node.tapped svg{color:#111a33}
+.info li.tapped{translate:8px 0!important}
+.info li.tapped i{background:#ff9f0a;box-shadow:0 8px 22px #ff9f0a99}.info li.tapped i svg{color:#111a33}
+.hero .stack li.tapped{translate:0 -6px!important;scale:1.1!important}
+.btn.tapped{scale:.95!important;box-shadow:0 0 0 6px #ff9f0a55}
+
+/* phones and tablets: sections are only as tall as their content */
+@media(max-width:1100px){
+.journey .scene.panel,.journey.swipe .scene.work{min-height:0!important;height:auto!important}
+.journey .scene.panel .inner{padding-top:34px!important;padding-bottom:8px!important;gap:16px}
+.journey .scene#contact .inner{padding-bottom:40px!important}
+.journey .hero{min-height:0}
+.panel .art img{max-height:34svh}
+.road li.stop:last-child{padding-bottom:0}
+}

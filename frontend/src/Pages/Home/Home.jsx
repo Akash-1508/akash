@@ -15,13 +15,15 @@ import innobotics from "../../Assets/sections/innobotics.png";
 import itTech from "../../Assets/sections/projects-cut.webp";
 import dairy from "../../Assets/sections/project-dairy.webp";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Roadmap from "../../Components/Roadmap/Roadmap";
+import Icon from "../../Components/Icon/Icon";
 import useCinematic from "../../Components/Cinematic/useCinematic";
 import { icons } from "../../Assets/icons";
 import "./Home.Module.css";
 import "../../Components/Cinematic/Cinematic.css";
 
 const EMAIL = "akashgaurav140@gmail.com";
-const socials = [["GitHub", "https://github.com/Akash-1508", "GH"], ["Email", `mailto:${EMAIL}`, "✉"]];
+const socials = [["GitHub", "https://github.com/Akash-1508", "github"], ["Email", `mailto:${EMAIL}`, "mail"]];
 // name, type, filter, screenshot, live URL (paste yours in the last slot)
 const projects = [
   ["CRM System Dashboard", "Student, course, attendance and file management. React, Node.js, MongoDB.", "CRM", focalyt, "https://focalyt.com/"],
@@ -29,17 +31,11 @@ const projects = [
   ["IT Tech", "Reusable components and responsive layouts in React and Tailwind CSS.", "Websites", itTech, "https://it-tech-three.vercel.app/"],
   ["Dairy Farm System", "React Native app for daily expenses and operational records.", "Mobile", dairy, ""],
 ];
-const services = [["⚛", "Frontend Development"], ["⬢", "Full Stack Development"], ["☁", "API Integration"], ["🖥", "Responsive Web Design"], ["🎨", "UI/UX Optimization"], ["⚙", "Maintenance & Support"]];
-const jobs = [
-  ["Nov 2024 – Present", "Lead Frontend Developer", "Focalyt Skill Dev, Zirakpur (Punjab)", ["Led React.js frontend for a complete CRM system", "Built modular, reusable UI components", "Integrated REST APIs and AWS S3 file handling", "Improved performance and scalability"]],
-  ["Feb 2024 – Oct 2024", "Frontend Developer", "Eracom, Zirakpur (Punjab)", ["Built responsive, mobile-first layouts", "Created reusable components", "Improved page performance and load speed"]],
-];
-const education = [["B.Sc Computer Science", "Aug 2019 – Oct 2022"], ["Senior Secondary (12th)", "2018 – 2019"], ["Secondary (10th)", "2015 – 2016"]];
-const certificates = ["Diploma in Full Stack Software Engineering (2022)", "Diploma in Computer Application, DCA (2022)", "Graduated Add-On Program, HPKVN (2022)"];
+const services = [["code", "Frontend Development"], ["layers", "Full Stack Development"], ["cloud", "API Integration"], ["devices", "Responsive Web Design"], ["palette", "UI/UX Optimization"], ["wrench", "Maintenance & Support"]];
 const skills = ["HTML5", "CSS3", "JavaScript (ES6+)", "React.js", "Tailwind CSS", "Material UI", "Bootstrap", "Node.js", "Express.js", "REST APIs", "MongoDB", "MySQL", "AWS S3", "Git & GitHub", "Postman", "VS Code", "Cypress (Basics)", "API Testing", "SDLC", "Responsive Design"];
 
 const Socials = () => (
-  <p className="socials">{socials.map(([n, url, mark]) => <a key={n} aria-label={n} href={url} target="_blank" rel="noreferrer">{mark}</a>)}</p>
+  <p className="socials">{socials.map(([n, url, mark]) => <a key={n} aria-label={n} href={url} target="_blank" rel="noreferrer"><Icon name={mark} /></a>)}</p>
 );
 
 const Section = ({ id, badge, title, accent, sub, art, children }) => (
@@ -151,30 +147,11 @@ const Home = () => {
       <Section id="about" badge="Know About Me" title="About" accent="Me" sub="Developer • Problem Solver • Lifelong Learner"
         art={<Art src={about} alt="Akash working beside his robot" />}>
         <p className="reveal">I'm a Full Stack Developer with hands-on experience building responsive, scalable web applications with React.js and Node.js. I specialize in modular, reusable UI and performance, and have handled frontend architecture and API integrations on real-world CRM systems.</p>
-        <p className="reveal actions stats"><span><b>2+ Years</b>Experience</span><span><b>MERN</b>Stack</span><span><b>CRM</b>Systems</span></p>
+        <p className="reveal actions stats"><span><Icon name="briefcase" /><b>3+ Years</b>Experience</span><span><Icon name="layers" /><b>MERN</b>Stack</span><span><Icon name="rocket" /><b>CRM</b>Systems</span></p>
         <p className="reveal actions"><Link className="btn primary" to="/projects">Explore My Projects →</Link></p>
       </Section>
 
-      <section id="experience" className="scene panel resume">
-        <div className="inner">
-          <div className="copy">
-            <p className="badge reveal">My Journey</p>
-            <h1 className="reveal"><em>Experience</em></h1>
-            {jobs.map(([when, role, company, points]) => (
-              <article className="tile job reveal" key={company}>
-                <small>{when}</small><h3>{role}</h3><p>{company}</p>
-                <ul>{points.map((t) => <li key={t}>{t}</li>)}</ul>
-              </article>
-            ))}
-          </div>
-          <div className="copy">
-            <h2 className="reveal">Education</h2>
-            {education.map(([name, when]) => <article className="tile job reveal" key={name}><h3>{name}</h3><small>{when}</small></article>)}
-            <h2 className="reveal">Certifications</h2>
-            <ul className="tile job reveal">{certificates.map((c) => <li key={c}>{c}</li>)}</ul>
-          </div>
-        </div>
-      </section>
+      <Roadmap />
 
       <section id="projects" className="scene panel work">
         <div className="inner">
@@ -200,7 +177,7 @@ const Home = () => {
       </section>
 
       <Section id="services" badge="What I Offer" title="" accent="Services" sub="Turn Your Ideas Into Reality"
-        art={<div className="side"><Art src={servicesArt} alt="Service tools on a floating island" /><div className="grid">{services.map(([i, n]) => <article className="tile reveal" key={n}><i>{i}</i><h3>{n}</h3></article>)}</div></div>}>
+        art={<div className="side"><Art src={servicesArt} alt="Service tools on a floating island" /><div className="grid">{services.map(([i, n]) => <article className="tile reveal" key={n}><i><Icon name={i} size={30} /></i><h3>{n}</h3></article>)}</div></div>}>
         <p className="reveal">I provide modern development solutions from concept to deployment, with a focus on performance, scalability and great UX.</p>
         <p className="reveal actions"><Link className="btn primary" to="/contact">Get Started →</Link></p>
       </Section>
@@ -219,9 +196,9 @@ const Home = () => {
           <button className="btn primary">Send Message →</button>
         </form><Art src={contactArt} alt="Robot holding an envelope" /></div>}>
         <ul className="info">
-          <li className="reveal"><i>📞</i><a href="tel:+916280484227">+91 6280484227</a></li>
-          <li className="reveal"><i>✉️</i><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-          <li className="reveal"><i>📍</i><span>Himachal Pradesh, India</span></li>
+          <li className="reveal"><i><Icon name="phone" /></i><a href="tel:+916280484227">+91 6280484227</a></li>
+          <li className="reveal"><i><Icon name="mail" /></i><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+          <li className="reveal"><i><Icon name="pin" /></i><span>Himachal Pradesh, India</span></li>
         </ul>
         <Socials />
       </Section>

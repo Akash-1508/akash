@@ -13,9 +13,60 @@
     <link rel="shortcut icon" href="%PUBLIC_URL%/favicon.ico?v=ag2" />
     <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png?v=ag2" />
     <title>Akash Gaurav | Developer Portfolio</title>
+    <style>
+      #loader{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:22px;color:#fff;font-family:system-ui,sans-serif;
+        background:radial-gradient(circle at 50% 35%,#1d7be0,#0a2f7a 55%,#06143a);transition:clip-path .9s cubic-bezier(.76,0,.24,1),visibility .9s;clip-path:circle(150% at 50% 50%)}
+      #loader.done{clip-path:circle(0% at 50% 50%);visibility:hidden}
+      .ld-orbit{position:relative;width:150px;height:150px;display:grid;place-items:center}
+      .ld-orbit i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#ffa21a;border-right-color:#ffa21a55;animation:ld-spin 1.1s linear infinite}
+      .ld-orbit i+i{inset:16px;border-top-color:#5ee0ff;border-right-color:#5ee0ff55;animation-duration:1.7s;animation-direction:reverse}
+      .ld-orbit b{font-size:48px;font-weight:900;letter-spacing:-4px;animation:ld-float 1.8s ease-in-out infinite}
+      .ld-orbit b span{color:#ffa21a}
+      .ld-bar{width:min(260px,70vw);height:6px;border-radius:9px;background:#ffffff2e;overflow:hidden}
+      .ld-bar div{height:100%;width:100%;background:linear-gradient(90deg,#ff8a00,#ffd36b);transform-origin:left;transform:scaleX(0)}
+      #loader p{margin:0;font-size:13px;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+      @keyframes ld-spin{to{transform:rotate(360deg)}}
+      @keyframes ld-float{50%{transform:translateY(-8px)}}
+    </style>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="loader" role="status" aria-label="Loading portfolio">
+      <div class="ld-orbit"><i></i><i></i><b>A<span>G</span></b></div>
+      <div class="ld-bar"><div id="ld-fill"></div></div>
+      <p> <span id="ld-num">0</span>%</p>
+    </div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var loader = document.getElementById("loader"), fill = document.getElementById("ld-fill"), num = document.getElementById("ld-num");
+        var value = 0, ready = false, began = Date.now();
+        function block(e) { e.preventDefault(); e.stopPropagation(); }
+        loader.addEventListener("wheel", block, { passive: false });
+        loader.addEventListener("touchmove", block, { passive: false });
+        // Ready once the hero pictures are decoded; never wait longer than 8 seconds.
+        var check = setInterval(function () {
+          var imgs = document.querySelectorAll(".hero img");
+          if (!imgs.length) return;
+          clearInterval(check);
+          Promise.all(Array.prototype.map.call(imgs, function (i) { return i.decode().catch(function () {}); })).then(function () { ready = true; });
+        }, 100);
+        setTimeout(function () { ready = true; }, 8000);
+        var tick = setInterval(function () {
+          var finish = ready && Date.now() - began > 1200;
+          value += finish ? 8 : Math.max((90 - value) * 0.05, 0);
+          value = Math.min(value, 100);
+          fill.style.transform = "scaleX(" + value / 100 + ")";
+          num.textContent = Math.round(value);
+          if (value < 100) return;
+          clearInterval(tick);
+          clearInterval(check);
+          loader.classList.add("done");
+          window.siteLoaded = true;
+          window.dispatchEvent(new Event("loader:done"));
+          setTimeout(function () { loader.remove(); }, 1000);
+        }, 40);
+      })();
+    </script>
   </body>
 </html>
