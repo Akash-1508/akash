@@ -23,6 +23,9 @@
 .panel form.tile{display:grid;gap:12px}
 .panel form input,form textarea{width:100%;background:#0b3f91aa;border:1px solid #ffffff55;border-radius:10px;padding:12px}
 .panel form ::placeholder{color:#d6e6ff}
+.botcheck{display:none}
+.form-note{margin:0;font-size:13px;font-weight:700;line-height:1.4}
+.panel form .btn:disabled{opacity:.7;cursor:wait}
 .header nav a{text-transform:capitalize}.header nav a.on{border-color:#ff9f0a}
 @media(min-width:1101px){.header{position:fixed;z-index:50}}
 @media(max-width:1100px){.scene .inner{grid-template-columns:1fr;padding:100px 20px 40px}.panel .contact{grid-template-columns:1fr}.panel .grid{grid-template-columns:1fr 1fr}.panel .grid.five{grid-template-columns:repeat(3,1fr)}}

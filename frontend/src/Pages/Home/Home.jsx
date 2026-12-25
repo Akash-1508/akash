@@ -64,14 +64,36 @@ const stack = [
 const Home = () => {
   const root = useCinematic();
   const [filter, setFilter] = useState("All");
+  const [sending, setSending] = useState(false);
+  const [note, setNote] = useState("");
   useEffect(() => {
     ScrollTrigger.refresh();
   }, [filter]);
-  const send = (e) => {
+  const send = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    const body = encodeURIComponent(`${f.get("message")}\n\n${f.get("name")} (${f.get("email")})`);
-    window.location.href = `mailto:${EMAIL}?subject=Portfolio enquiry&body=${body}`;
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const accessKey = process.env.REACT_APP_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      setNote("Email service key is missing. Add it to send messages from this form.");
+      return;
+    }
+    setSending(true);
+    setNote("");
+    data.append("access_key", accessKey);
+    data.append("subject", "Portfolio enquiry");
+    data.append("from_name", "Portfolio contact form");
+    try {
+      const res = await fetch("https://api.web3forms.com/submit", { method: "POST", body: data });
+      const result = await res.json();
+      if (!result.success) throw new Error(result.message || "Send failed");
+      form.reset();
+      setNote("Message sent. I will get back to you soon.");
+    } catch {
+      setNote("Message could not be sent. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -102,7 +124,7 @@ const Home = () => {
         <p>I build modern, responsive and scalable web applications with creativity and code.</p>
         <div className="actions">
           <Link to="/projects" className="btn primary">🚀 Explore my work</Link>
-          <a href="mailto:akashgaurav140@gmail.com" className="btn">▶ Let's talk</a>
+          <Link to="/contact" className="btn">▶ Let's talk</Link>
         </div>
         <Socials />
       </div>
@@ -185,15 +207,17 @@ const Home = () => {
       <Section id="skills" badge="My Skills" title="" accent="Skills" sub="Technologies I Work With"
         art={<div className="side"><Art src={skillsArt} alt="Technology icons on a floating island" /><div className="grid five">{skills.map((s, i) => <span className="tile skill reveal" key={s}><b style={{ "--h": (i * 47) % 360 }}>{s.slice(0, 2)}</b>{s}</span>)}</div></div>}>
         <p className="reveal">A blend of modern technologies and tools to build exceptional web experiences.</p>
-        <p className="reveal actions"><a className="btn primary" href={`mailto:${EMAIL}?subject=Resume request`}>Request My Resume →</a></p>
+        <p className="reveal actions"><a className="btn primary" href="/Akash-Gaurav-Resume.pdf" download="Akash-Gaurav-Resume.pdf">Download Resume →</a></p>
       </Section>
 
       <Section id="contact" badge="Get In Touch" title="Contact" accent="Me" sub="Let's discuss your next project"
         art={<div className="side contact"><form className="tile reveal" onSubmit={send}>
+          <input className="botcheck" type="checkbox" name="botcheck" tabIndex="-1" autoComplete="off" />
           <input name="name" placeholder="Your Name" aria-label="Your name" required />
           <input name="email" type="email" placeholder="Your Email" aria-label="Your email" required />
           <textarea name="message" rows="5" placeholder="Your Message" aria-label="Your message" required />
-          <button className="btn primary">Send Message →</button>
+          <button className="btn primary" type="submit" disabled={sending}>{sending ? "Sending..." : "Send Message →"}</button>
+          {note && <p className="form-note" role="status">{note}</p>}
         </form><Art src={contactArt} alt="Robot holding an envelope" /></div>}>
         <ul className="info">
           <li className="reveal"><i><Icon name="phone" /></i><a href="tel:+916280484227">+91 6280484227</a></li>
